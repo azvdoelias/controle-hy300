@@ -25,6 +25,9 @@ public class MainActivity extends Activity {
         0x05,0x01, 0x09,0x06, 0xA1,0x01, 0x85,0x01,
         0x05,0x07, 0x19,0xE0, 0x29,0xE7, 0x15,0x00, 0x25,0x01, 0x75,0x01, 0x95,0x08, 0x81,0x02,
         0x75,0x08, 0x95,0x01, 0x81,0x01,
+        0x05,0x08, 0x19,0x01, 0x29,0x05, 0x75,0x01, 0x95,0x05, 0x91,0x02,
+        0x75,0x03, 0x95,0x01, 0x91,0x01,
+        0x05,0x07,
         0x19,0x00, 0x29,0x65, 0x15,0x00, 0x25,0x65, 0x75,0x08, 0x95,0x06, 0x81,0x00,
         0xC0,
         0x05,0x0C, 0x09,0x01, 0xA1,0x01, 0x85,0x02,
@@ -116,6 +119,18 @@ public class MainActivity extends Activity {
                         : "Controle desativado. Abra o app de novo");
             }
             @Override
+            public void onGetReport(BluetoothDevice dev, byte tipo, byte id, int tamanho) {
+                if (tipo == BluetoothHidDevice.REPORT_TYPE_INPUT && (id == 1 || id == 2)) {
+                    hid.replyReport(dev, tipo, id, new byte[id == 1 ? 8 : 2]);
+                } else {
+                    hid.reportError(dev, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
+                }
+            }
+            @Override
+            public void onSetReport(BluetoothDevice dev, byte tipo, byte id, byte[] dados) {
+                hid.reportError(dev, BluetoothHidDevice.ERROR_RSP_SUCCESS);
+            }
+            @Override
             public void onConnectionStateChanged(BluetoothDevice dev, int estado) {
                 if (estado == BluetoothProfile.STATE_CONNECTED) {
                     projetor = dev;
@@ -190,7 +205,11 @@ public class MainActivity extends Activity {
             aperta[1] = (byte) (codigo >> 8);
         }
         hid.sendReport(projetor, relatorio, aperta);
-        hid.sendReport(projetor, relatorio, new byte[aperta.length]); // solta a tecla
+        BluetoothDevice alvo = projetor;
+        int tamanho = aperta.length;
+        status.postDelayed(() -> { // solta a tecla um instante depois
+            if (hid != null) hid.sendReport(alvo, relatorio, new byte[tamanho]);
+        }, 80);
     }
 
     private void escolher() {
