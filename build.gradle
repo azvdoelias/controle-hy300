@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+android {
+    namespace 'br.controle.hy300'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.controle.hy300'
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['.']
+            java.include 'MainActivity.java'
+        }
+    }
+}
